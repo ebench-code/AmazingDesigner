@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>AmazingDesigner — Local DESIGN.md Picker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Brand directory">
+      <div class="sidebar-header">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1 class="app-title">AmazingDesigner</h1>
+            <p class="app-subtitle" id="brand-count">Loading brands…</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          id="refresh-btn"
+          title="Rescan design-md folders"
+          aria-label="Rescan design-md folders"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-controls">
+        <div class="search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search brands, fonts, style…"
+            autocomplete="off"
+            aria-label="Search brands"
+          />
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+        </div>
+
+        <div class="filter-row">
+          <select id="category-select" aria-label="Filter by category">
+            <option value="all">All categories</option>
+          </select>
+          <div class="polarity-pills" role="group" aria-label="Filter by native theme">
+            <button type="button" class="pill-btn active" data-polarity="all">All</button>
+            <button type="button" class="pill-btn" data-polarity="light">Light</button>
+            <button type="button" class="pill-btn" data-polarity="dark">Dark</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="brand-list scroller" id="brand-list" aria-label="Available brands"></nav>
+
+      <div class="sidebar-footer">
+        <span class="shortcut-note">↑↓ browse · D theme · S split · C copy</span>
+        <button type="button" class="icon-btn chrome-theme-btn" id="chrome-theme-btn" title="Toggle app light/dark chrome" aria-label="Toggle app light or dark theme">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="workspace">
+      <header class="toolbar">
+        <div class="toolbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="sidebar-toggle" aria-label="Toggle sidebar">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+
+          <div class="active-brand-meta">
+            <div class="active-brand-title-row">
+              <h2 id="active-brand-name">Select a brand</h2>
+              <span class="meta-badge" id="active-brand-category"></span>
+              <span class="meta-badge meta-badge-subtle" id="preview-source-badge"></span>
+            </div>
+            <p class="active-brand-tagline" id="active-brand-tagline"></p>
+          </div>
+        </div>
+
+        <div class="toolbar-center">
+          <div class="segmented" role="tablist" aria-label="View mode">
+            <button type="button" role="tab" class="seg-btn active" data-view="preview" aria-selected="true">Preview</button>
+            <button type="button" role="tab" class="seg-btn" data-view="split" aria-selected="false">Split</button>
+            <button type="button" role="tab" class="seg-btn" data-view="markdown" aria-selected="false">DESIGN.md</button>
+            <button type="button" role="tab" class="seg-btn" data-view="compare" aria-selected="false">Compare</button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <!-- Preview Light/Dark toggle -->
+          <div class="segmented compact" id="preview-theme-group" role="group" aria-label="Preview light or dark mode">
+            <button type="button" class="seg-btn" data-preview-theme="light" title="Light preview">Light</button>
+            <button type="button" class="seg-btn" data-preview-theme="dark" title="Dark preview">Dark</button>
+          </div>
+
+          <!-- Responsive viewport width switcher -->
+          <div class="segmented compact viewport-group" id="viewport-group" role="group" aria-label="Preview viewport width">
+            <button type="button" class="seg-btn active" data-viewport="desktop" title="Desktop width">Full</button>
+            <button type="button" class="seg-btn" data-viewport="tablet" title="Tablet (768px)">768</button>
+            <button type="button" class="seg-btn" data-viewport="mobile" title="Mobile (390px)">390</button>
+          </div>
+
+          <button type="button" class="btn btn-secondary" id="copy-folder-btn" title="Copy DESIGN.md into another local project folder">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+            </svg>
+            <span>To Folder…</span>
+          </button>
+
+          <button type="button" class="btn btn-primary" id="copy-md-btn" title="Copy raw DESIGN.md to clipboard (C)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            <span id="copy-md-label">Copy DESIGN.md</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Stage: Preview / Split / Markdown -->
+      <main class="stage" id="single-stage">
+        <div class="preview-pane" id="preview-pane">
+          <div class="iframe-stage" id="iframe-stage" data-viewport="desktop">
+            <iframe
+              id="preview-iframe"
+              title="Brand design preview"
+              sandbox="allow-scripts allow-same-origin"
+            ></iframe>
+          </div>
+        </div>
+
+        <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Resize preview and DESIGN.md panels" tabindex="0"></div>
+
+        <section class="md-pane" id="md-pane" aria-label="Raw DESIGN.md viewer">
+          <div class="md-pane-header">
+            <div class="md-pane-info">
+              <strong id="md-file-label">DESIGN.md</strong>
+              <span id="md-line-count"></span>
+            </div>
+            <div class="md-pane-actions">
+              <a id="getdesign-link" class="md-ext-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open on getdesign.md ↗</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="download-md-btn">Download</button>
+            </div>
+          </div>
+          <div class="md-content scroller" id="md-content">
+            <pre><code id="md-code"></code></pre>
+          </div>
+        </section>
+      </main>
+
+      <!-- Side-by-Side Compare Stage -->
+      <main class="compare-stage" id="compare-stage" hidden>
+        <section class="compare-col" aria-label="Left comparison brand">
+          <div class="compare-bar">
+            <select class="compare-select" id="compare-left-select" aria-label="Left brand"></select>
+            <div class="compare-swatches" id="compare-left-swatches"></div>
+            <div class="segmented compact">
+              <button type="button" class="seg-btn" data-compare-side="left" data-compare-theme="light">Light</button>
+              <button type="button" class="seg-btn" data-compare-side="left" data-compare-theme="dark">Dark</button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="compare-left-copy">Copy MD</button>
+          </div>
+          <iframe id="compare-left-iframe" title="Left comparison preview" sandbox="allow-scripts allow-same-origin"></iframe>
+        </section>
+
+        <section class="compare-col" aria-label="Right comparison brand">
+          <div class="compare-bar">
+            <select class="compare-select" id="compare-right-select" aria-label="Right brand"></select>
+            <div class="compare-swatches" id="compare-right-swatches"></div>
+            <div class="segmented compact">
+              <button type="button" class="seg-btn" data-compare-side="right" data-compare-theme="light">Light</button>
+              <button type="button" class="seg-btn" data-compare-side="right" data-compare-theme="dark">Dark</button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="compare-right-copy">Copy MD</button>
+          </div>
+          <iframe id="compare-right-iframe" title="Right comparison preview" sandbox="allow-scripts allow-same-origin"></iframe>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Copy to Project Folder Dialog -->
+  <dialog class="folder-dialog" id="folder-dialog" closedby="any" aria-labelledby="folder-dialog-title">
+    <form method="dialog" class="dialog-form" id="folder-form">
+      <div class="dialog-header">
+        <div>
+          <h3 id="folder-dialog-title">Copy DESIGN.md to Project Folder</h3>
+          <p class="dialog-subtitle" id="folder-dialog-brand"></p>
+        </div>
+        <button type="button" class="icon-btn" id="folder-dialog-close" aria-label="Close dialog">✕</button>
+      </div>
+
+      <div class="dialog-body">
+        <label class="field">
+          <span>Target project directory (local path)</span>
+          <input
+            type="text"
+            id="target-dir-input"
+            placeholder="/Users/you/projects/my-app"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span>File name</span>
+          <input type="text" id="target-filename-input" value="DESIGN.md" required />
+        </label>
+
+        <div class="dialog-status" id="folder-dialog-status" hidden></div>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-ghost" id="dialog-download-btn">Download Instead</button>
+        <div class="dialog-footer-right">
+          <button type="button" class="btn btn-secondary" id="folder-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="folder-submit-btn">Copy File</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Accessible Toast Region (popover="manual") -->
+  <div class="toast-region" role="region" aria-label="Notifications" id="toast-region">
+    <div id="app-toast" class="toast" popover="manual">
+      <span class="toast-message" id="toast-message"></span>
+      <button type="button" class="toast-close" popovertarget="app-toast" popovertargetaction="hide" aria-label="Dismiss notification">✕</button>
+    </div>
+  </div>
+
+  <!-- Live region fallback when ariaNotify() is unavailable -->
+  <p class="sr-only">Screen reader announcements</p>
+  <div id="sr-live" class="sr-only" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

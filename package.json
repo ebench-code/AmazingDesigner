@@ -1,0 +1,14 @@
+{
+  "name": "amazing-designer",
+  "version": "1.0.0",
+  "description": "Lightweight local DESIGN.md gallery, live previewer, side-by-side comparator, and project copier",
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
